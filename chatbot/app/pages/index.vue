@@ -165,7 +165,11 @@ const { messages, status, sendMessage } = useChat({
   ],
   transport: new DefaultChatTransport({
     api: `/api/chats/${chatId.value}`,
-    headers: { [headerName]: csrf }
+    headers: { [headerName]: csrf },
+    body: () => ({
+      currentCode: code.value,
+      taskTitle: task.value.title
+    })
   })
 })
 
