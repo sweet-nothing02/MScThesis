@@ -12,6 +12,8 @@ declare module '#auth-utils' {
     neptunCode?: string | null
     consentGiven?: boolean
     consentGivenAt?: string | Date | null
+    examGradeConsent?: boolean
+    examGradeConsentAt?: string | Date | null
     createdAt?: Date
   }
 

@@ -17,6 +17,8 @@ export const users = sqliteTable('users', {
   neptunCode: text('neptun_code'),
   consentGiven: integer('consent_given', { mode: 'boolean' }).notNull().default(false),
   consentGivenAt: integer('consent_given_at', { mode: 'timestamp' }),
+  examGradeConsent: integer('exam_grade_consent', { mode: 'boolean' }).notNull().default(false),
+  examGradeConsentAt: integer('exam_grade_consent_at', { mode: 'timestamp' }),
   ...timestamps
 }, table => [
   uniqueIndex('users_provider_id_idx').on(table.provider, table.providerId)

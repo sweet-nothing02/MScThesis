@@ -60,12 +60,15 @@ export default defineEventHandler(async (event) => {
       role: 'student',
       neptunCode: code,
       consentGiven: Boolean(user.consentGiven),
-      consentGivenAt: user.consentGivenAt ? new Date(user.consentGivenAt).toISOString() : null
+      consentGivenAt: user.consentGivenAt ? new Date(user.consentGivenAt).toISOString() : null,
+      examGradeConsent: Boolean(user.examGradeConsent),
+      examGradeConsentAt: user.examGradeConsentAt ? new Date(user.examGradeConsentAt).toISOString() : null
     }
   })
 
   return {
     success: true,
-    consentGiven: Boolean(user.consentGiven)
+    consentGiven: Boolean(user.consentGiven),
+    examGradeConsent: Boolean(user.examGradeConsent)
   }
 })

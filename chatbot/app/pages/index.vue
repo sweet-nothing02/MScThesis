@@ -54,44 +54,23 @@ const formattedTime = computed(() => {
 })
 
 // ---------------------------------------------------------
-// 2. Task Details & Code State
+// 2. Dynamic Task & Code State
 // ---------------------------------------------------------
-const task = ref({
-  title: 'Dynamically Resizing Array Buffer',
+const currentTaskId = ref('phonebook')
+const { data: taskData } = await useFetch(`/api/tasks?id=${currentTaskId.value}`)
+
+const task = computed(() => taskData.value || {
+  title: 'Dynamic Phonebook Directory',
   difficulty: 'Medium',
   timeLimit: '60 mins',
-  functionSignature: 'int* append_and_ensure_capacity(int* buffer, int* size, int* capacity, int value)',
-  description: `Implement dynamic memory reallocation for an integer array in C.
-When the current *size reaches *capacity, double the capacity using realloc(), update *capacity, insert value, and increment *size.`,
-  constraints: [
-    'Memory must be checked for allocation failure (NULL check)',
-    'Existing elements must remain intact after reallocation',
-    'Capacity doubles when full (cap = cap * 2)'
-  ],
-  sampleInput: 'Initial: capacity = 2, size = 2, elements = [10, 20]\nAppend: 30',
-  sampleOutput: 'New capacity = 4, size = 3, elements = [10, 20, 30]'
+  functionSignature: 'Contact* add_contact(Contact* book, int* count, int* capacity, const char* name, const char* phone)',
+  description: 'Implement a dynamically growing contact directory in C using realloc().',
+  constraints: ['Check for allocation failure', 'Double capacity when full'],
+  sampleInput: 'Alice, 12345',
+  sampleOutput: 'count = 1, capacity = 2'
 })
 
-const starterCode = `#include <stdio.h>
-#include <stdlib.h>
-
-/**
- * Appends 'value' to 'buffer'. If size == capacity, doubles the capacity.
- * 
- * @param buffer Pointer to dynamically allocated array
- * @param size Pointer to current number of elements
- * @param capacity Pointer to allocated buffer capacity
- * @param value The integer to append
- * @return Pointer to the buffer, or NULL on failure
- */
-int* append_and_ensure_capacity(int* buffer, int* size, int* capacity, int value) {
-    // TODO: Write your implementation here
-    
-    return buffer;
-}
-`
-
-const code = ref(starterCode)
+const code = ref(taskData.value?.starterCode || '')
 const cmExtensions = [cpp(), oneDark]
 
 // ---------------------------------------------------------
@@ -112,7 +91,8 @@ async function runTests() {
       headers: { [headerName]: csrf },
       body: {
         code: code.value,
-        chatId: chatId.value
+        chatId: chatId.value,
+        taskId: currentTaskId.value
       }
     })
 

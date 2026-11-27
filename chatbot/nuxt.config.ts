@@ -29,7 +29,7 @@ export default defineNuxtConfig({
 
   hub: {
     db: 'sqlite',
-    blob: false
+    blob: true
   },
 
   vite: {

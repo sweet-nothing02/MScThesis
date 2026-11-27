@@ -1,9 +1,11 @@
 import { z } from 'zod'
 import { db, schema } from 'hub:db'
+import { getTaskTestHarness } from '../utils/tasks'
 
 const runSchema = z.object({
   code: z.string(),
-  chatId: z.string().optional()
+  chatId: z.string().optional(),
+  taskId: z.string().default('phonebook')
 })
 
 export default defineEventHandler(async (event) => {
@@ -12,53 +14,17 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 401, statusMessage: 'Unauthorized. Please log in first.' })
   }
 
-  const { code, chatId } = await readValidatedBody(event, runSchema.parse)
+  const { code, chatId, taskId } = await readValidatedBody(event, runSchema.parse)
 
-  // 1. Hidden Test Suite Harness (wraps student's solution)
-  const fullCode = `
-#include <stdio.h>
-#include <stdlib.h>
+  // 1. Hidden Test Suite Harness (loaded from server/tasks/[taskId]/test_harness.c)
+  let harnessTemplate: string
+  try {
+    harnessTemplate = getTaskTestHarness(taskId)
+  } catch {
+    throw createError({ statusCode: 404, statusMessage: `Test harness for task '${taskId}' not found` })
+  }
 
-// --- Student implementation begins ---
-${code}
-// --- Student implementation ends ---
-
-int main() {
-    int cap = 2, size = 0;
-    int* buf = (int*)malloc(cap * sizeof(int));
-    if (!buf) { 
-        printf("TEST_ERROR: Initial allocation failed\\n"); 
-        return 1; 
-    }
-
-    // Test 1: Append within capacity
-    buf = append_and_ensure_capacity(buf, &size, &cap, 10);
-    if (buf && size == 1 && cap == 2 && buf[0] == 10) {
-        printf("TEST_1:PASS\\n");
-    } else {
-        printf("TEST_1:FAIL (Expected size=1 cap=2, got size=%d cap=%d)\\n", size, cap);
-    }
-
-    // Test 2: Append reaching initial capacity
-    buf = append_and_ensure_capacity(buf, &size, &cap, 20);
-    if (buf && size == 2 && cap == 2 && buf[1] == 20) {
-        printf("TEST_2:PASS\\n");
-    } else {
-        printf("TEST_2:FAIL (Expected size=2 cap=2, got size=%d cap=%d)\\n", size, cap);
-    }
-
-    // Test 3: Append triggering doubling reallocation
-    buf = append_and_ensure_capacity(buf, &size, &cap, 30);
-    if (buf && size == 3 && cap == 4 && buf[0] == 10 && buf[1] == 20 && buf[2] == 30) {
-        printf("TEST_3:PASS\\n");
-    } else {
-        printf("TEST_3:FAIL (Expected size=3 cap=4, got size=%d cap=%d)\\n", size, cap);
-    }
-
-    free(buf);
-    return 0;
-}
-`
+  const fullCode = harnessTemplate.replace('{{STUDENT_CODE}}', code)
 
   // 2. Call Judge0 CE API with base64 encoding (prevents UTF-8 400 errors from GCC compiler characters)
   try {
@@ -90,23 +56,23 @@ int main() {
     const isCompiled = response.status?.id === 3
     const compileSuccess = isCompiled && !compileOutput
 
-    // 3. Parse Test Assertions
+    // 3. Parse Test Assertions dynamically
     const tests = [
       {
         id: 1,
-        name: 'Append within capacity',
+        name: 'Add within initial capacity',
         passed: stdout.includes('TEST_1:PASS'),
         detail: stdout.includes('TEST_1:PASS') ? 'Passed' : stdout.split('\n').find(l => l.startsWith('TEST_1:FAIL')) || 'Failed'
       },
       {
         id: 2,
-        name: 'Fill initial capacity',
+        name: 'Fill to initial capacity',
         passed: stdout.includes('TEST_2:PASS'),
         detail: stdout.includes('TEST_2:PASS') ? 'Passed' : stdout.split('\n').find(l => l.startsWith('TEST_2:FAIL')) || 'Failed'
       },
       {
         id: 3,
-        name: 'Reallocate and double capacity',
+        name: 'Dynamic reallocation & doubling',
         passed: stdout.includes('TEST_3:PASS'),
         detail: stdout.includes('TEST_3:PASS') ? 'Passed' : stdout.split('\n').find(l => l.startsWith('TEST_3:FAIL')) || 'Failed'
       }
