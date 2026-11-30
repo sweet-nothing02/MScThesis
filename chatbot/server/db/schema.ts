@@ -1,5 +1,18 @@
-import { sqliteTable, text, integer, index, uniqueIndex, primaryKey } from 'drizzle-orm/sqlite-core'
+import { sqliteTable, text, integer, index, uniqueIndex, primaryKey, customType } from 'drizzle-orm/sqlite-core'
 import { relations } from 'drizzle-orm'
+
+const float32Vector = customType<{ data: number[]; driverData: Buffer }>({
+  dataType() {
+    return 'F32_BLOB(768)'
+  },
+  toDriver(value: number[]): Buffer {
+    return Buffer.from(new Float32Array(value).buffer)
+  },
+  fromDriver(value: Buffer): number[] {
+    const view = new Float32Array(value.buffer, value.byteOffset, value.byteLength / 4)
+    return Array.from(view)
+  }
+})
 
 const timestamps = {
   createdAt: integer('created_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date())
@@ -25,7 +38,8 @@ export const users = sqliteTable('users', {
 ])
 
 export const usersRelations = relations(users, ({ many }) => ({
-  chats: many(chats)
+  chats: many(chats),
+  codeSnapshots: many(codeSnapshots)
 }))
 
 export const chats = sqliteTable('chats', {
@@ -94,3 +108,38 @@ export const testRuns = sqliteTable('test_runs', {
   testsTotal: integer('tests_total').notNull(),
   testDetails: text('test_details', { mode: 'json' })
 })
+
+export const ragChunks = sqliteTable('rag_chunks', {
+  id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
+  sourceFile: text('source_file').notNull(),
+  sourceType: text('source_type', { enum: ['pdf', 'c_code'] }).notNull(),
+  chunkIndex: integer('chunk_index').notNull(),
+  pageRange: text('page_range'),
+  topic: text('topic'),
+  content: text('content').notNull(),
+  embedding: float32Vector('embedding').notNull(),
+  ...timestamps
+}, table => [
+  index('rag_chunks_source_idx').on(table.sourceFile)
+])
+
+export const codeSnapshots = sqliteTable('code_snapshots', {
+  id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
+  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  chatId: text('chat_id'),
+  taskId: text('task_id').notNull().default('phonebook'),
+  trigger: text('trigger', { enum: ['compile', 'chat_message', 'idle_10m'] }).notNull(),
+  code: text('code').notNull(),
+  codeLength: integer('code_length').notNull(),
+  ...timestamps
+}, table => [
+  index('code_snapshots_user_id_idx').on(table.userId),
+  index('code_snapshots_created_at_idx').on(table.createdAt)
+])
+
+export const codeSnapshotsRelations = relations(codeSnapshots, ({ one }) => ({
+  user: one(users, {
+    fields: [codeSnapshots.userId],
+    references: [users.id]
+  })
+}))

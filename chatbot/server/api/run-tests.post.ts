@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { db, schema } from 'hub:db'
 import { getTaskTestHarness } from '../utils/tasks'
+import { logCodeSnapshot } from '../utils/telemetry'
 
 const runSchema = z.object({
   code: z.string(),
@@ -80,7 +81,7 @@ export default defineEventHandler(async (event) => {
 
     const testsPassed = tests.filter(t => t.passed).length
 
-    // 4. Log to Telemetry DB (test_runs table)
+    // 4. Log to Telemetry DB (test_runs + code_snapshots)
     try {
       await db.insert(schema.testRuns).values({
         userId: session.user.id,
@@ -95,6 +96,14 @@ export default defineEventHandler(async (event) => {
     } catch (dbErr) {
       console.error('Failed to log test run telemetry:', dbErr)
     }
+
+    await logCodeSnapshot({
+      userId: session.user.id,
+      chatId,
+      taskId,
+      trigger: 'compile',
+      code
+    })
 
     return {
       compileSuccess,

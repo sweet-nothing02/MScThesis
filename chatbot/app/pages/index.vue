@@ -23,15 +23,44 @@ onMounted(() => {
 })
 
 // ---------------------------------------------------------
-// 1. 60-Minute Countdown Timer
+// 1. 60-Minute Countdown Timer & 10-Min Idle Telemetry
 // ---------------------------------------------------------
+const IDLE_SNAPSHOT_MS = 10 * 60 * 1000
 const timeRemaining = ref(60 * 60)
+const lastTelemetryActivityAt = ref(Date.now())
+let isLoggingIdleSnapshot = false
 let timerInterval: any = null
 
+async function captureIdleSnapshotIfNeeded() {
+  if (isLoggingIdleSnapshot || timeRemaining.value <= 0) return
+  if (Date.now() - lastTelemetryActivityAt.value < IDLE_SNAPSHOT_MS) return
+
+  isLoggingIdleSnapshot = true
+  lastTelemetryActivityAt.value = Date.now()
+  try {
+    await $fetch('/api/telemetry/snapshot', {
+      method: 'POST',
+      headers: { [headerName]: csrf },
+      body: {
+        code: code.value,
+        chatId: chatId.value,
+        taskId: currentTaskId.value,
+        trigger: 'idle_10m'
+      }
+    })
+  } catch (err) {
+    console.warn('Idle telemetry snapshot failed:', err)
+  } finally {
+    isLoggingIdleSnapshot = false
+  }
+}
+
 onMounted(() => {
+  lastTelemetryActivityAt.value = Date.now()
   timerInterval = setInterval(() => {
     if (timeRemaining.value > 0) {
       timeRemaining.value--
+      void captureIdleSnapshotIfNeeded()
     } else {
       clearInterval(timerInterval)
       toast.add({
@@ -82,6 +111,7 @@ const testResults = ref<any[]>([])
 const compilerOutput = ref('Click "Run Tests" to compile and run your code against unit tests.')
 
 async function runTests() {
+  lastTelemetryActivityAt.value = Date.now()
   isRunningTests.value = true
   compilerOutput.value = 'Compiling via GCC...'
   
@@ -148,7 +178,8 @@ const { messages, status, sendMessage } = useChat({
     headers: { [headerName]: csrf },
     body: () => ({
       currentCode: code.value,
-      taskTitle: task.value.title
+      taskTitle: task.value.title,
+      taskId: currentTaskId.value
     })
   })
 })
@@ -157,6 +188,7 @@ const chatInput = ref('')
 
 function handleSendMessage() {
   if (!chatInput.value.trim() || status.value === 'streaming') return
+  lastTelemetryActivityAt.value = Date.now()
   sendMessage({
     role: 'user',
     parts: [{ type: 'text', text: chatInput.value }]

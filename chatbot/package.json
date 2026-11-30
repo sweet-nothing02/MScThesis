@@ -11,7 +11,8 @@
     "typecheck": "nuxt typecheck",
     "db:generate": "nuxt db generate",
     "db:migrate": "nuxt db migrate",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "rag:ingest": "tsx --env-file=.env scripts/ingest-rag.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.88",
@@ -51,7 +52,9 @@
     "drizzle-kit": "^0.31.11",
     "eslint": "^10.13.0",
     "eslint-plugin-better-tailwindcss": "^4.10.0",
+    "tsx": "^4.23.15",
     "typescript": "^6.0.3",
+    "unpdf": "^2.2.3",
     "vue-tsc": "^3.3.13"
   },
   "packageManager": "pnpm@12.15.0"

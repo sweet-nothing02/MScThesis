@@ -22,10 +22,11 @@ export default defineEventHandler(async (event) => {
     id: z.string()
   }).parse)
 
-  const { messages, currentCode, taskTitle } = await readValidatedBody(event, z.object({
+  const { messages, currentCode, taskTitle, taskId } = await readValidatedBody(event, z.object({
     messages: z.array(z.custom<UIMessage>()),
     currentCode: z.string().optional(),
-    taskTitle: z.string().optional()
+    taskTitle: z.string().optional(),
+    taskId: z.string().optional()
   }).parse)
 
   // 1. Ensure or find chat session
@@ -46,7 +47,7 @@ export default defineEventHandler(async (event) => {
     chat = newChat
   }
 
-  // 2. Persist student's last message to database
+  // 2. Persist student's last message to database + log interleaved code snapshot
   const lastMessage = messages[messages.length - 1]
   if (lastMessage?.role === 'user') {
     await db.insert(schema.messages).values({
@@ -58,14 +59,46 @@ export default defineEventHandler(async (event) => {
       target: schema.messages.id,
       set: { parts: lastMessage.parts }
     })
+
+    if (typeof currentCode === 'string') {
+      await logCodeSnapshot({
+        userId: session.user.id,
+        chatId: id,
+        taskId: taskId || 'phonebook',
+        trigger: 'chat_message',
+        code: currentCode
+      })
+    }
   }
 
-  // 3. Build Code-Aware Socratic System Instructions from external prompts
+  // 3. Retrieve relevant course lecture excerpts for RAG grounding
+  // Include up to the last 3 user messages so follow-up questions ("was it in the lectures?")
+  // retain the active technical topic (e.g., "realloc").
+  const recentUserTexts = messages
+    .filter(m => m.role === 'user')
+    .slice(-3)
+    .map(m =>
+      m.parts
+        ?.filter((p): p is { type: 'text'; text: string } => p.type === 'text' && typeof p.text === 'string')
+        .map(p => p.text)
+        .join(' ')
+        .trim()
+    )
+    .filter(Boolean)
+
+  const ragQueryText = recentUserTexts.reverse().join('\n')
+
+  const ragPassages = ragQueryText
+    ? await retrieveRelevantChunks(ragQueryText, { topK: 4, maxDistance: 0.45 })
+    : ''
+
+  // 4. Build Code-Aware Socratic System Instructions from external prompts + RAG
   const socraticInstructions = buildSocraticSystemPrompt({
     studentName: session.user.name || session.user.username,
     neptunCode: session.user.neptunCode || undefined,
     taskTitle,
-    currentCode
+    currentCode,
+    ragPassages
   })
 
   // 4. Stream response using Gemini 2.5 Flash
