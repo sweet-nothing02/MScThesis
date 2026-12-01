@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { db, schema } from 'hub:db'
 import { getTaskTestHarness } from '../utils/tasks'
 import { logCodeSnapshot } from '../utils/telemetry'
+import { assertActiveStudentExam } from '../utils/exam'
 
 const runSchema = z.object({
   code: z.string(),
@@ -14,6 +15,8 @@ export default defineEventHandler(async (event) => {
   if (!session.user || !session.user.id) {
     throw createError({ statusCode: 401, statusMessage: 'Unauthorized. Please log in first.' })
   }
+
+  await assertActiveStudentExam(event, session.user)
 
   const { code, chatId, taskId } = await readValidatedBody(event, runSchema.parse)
 

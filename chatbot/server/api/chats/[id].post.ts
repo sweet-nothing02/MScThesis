@@ -18,6 +18,8 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 401, statusMessage: 'Unauthorized. Please log in with your Neptun code.' })
   }
 
+  await assertActiveStudentExam(event, session.user)
+
   const { id } = await getValidatedRouterParams(event, z.object({
     id: z.string()
   }).parse)

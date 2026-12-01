@@ -62,13 +62,18 @@ export default defineEventHandler(async (event) => {
       consentGiven: Boolean(user.consentGiven),
       consentGivenAt: user.consentGivenAt ? new Date(user.consentGivenAt).toISOString() : null,
       examGradeConsent: Boolean(user.examGradeConsent),
-      examGradeConsentAt: user.examGradeConsentAt ? new Date(user.examGradeConsentAt).toISOString() : null
+      examGradeConsentAt: user.examGradeConsentAt ? new Date(user.examGradeConsentAt).toISOString() : null,
+      assessmentTaskId: user.assessmentTaskId || 'phonebook',
+      examStartedAt: user.examStartedAt ? new Date(user.examStartedAt).toISOString() : null,
+      examSubmittedAt: user.examSubmittedAt ? new Date(user.examSubmittedAt).toISOString() : null
     }
   })
 
   return {
     success: true,
     consentGiven: Boolean(user.consentGiven),
-    examGradeConsent: Boolean(user.examGradeConsent)
+    examGradeConsent: Boolean(user.examGradeConsent),
+    examStartedAt: user.examStartedAt ? new Date(user.examStartedAt).toISOString() : null,
+    examSubmittedAt: user.examSubmittedAt ? new Date(user.examSubmittedAt).toISOString() : null
   }
 })

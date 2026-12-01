@@ -3,7 +3,23 @@ definePageMeta({
   layout: 'plain'
 })
 
-const { user, loggedIn } = useUserSession()
+const { user, loggedIn, clear } = useUserSession()
+const { csrf, headerName } = useCsrf()
+const loggingOut = ref(false)
+
+async function logout() {
+  loggingOut.value = true
+  try {
+    await $fetch('/api/auth/logout', {
+      method: 'POST',
+      headers: { [headerName]: csrf }
+    })
+    await clear()
+    await navigateTo('/login')
+  } finally {
+    loggingOut.value = false
+  }
+}
 
 onMounted(() => {
   if (!loggedIn.value || !user.value) {
@@ -50,6 +66,15 @@ function notifyDisabled(action: string) {
           color="neutral"
           variant="outline"
           size="sm"
+        />
+        <UButton
+          icon="i-lucide-log-out"
+          label="Log Out"
+          color="neutral"
+          variant="ghost"
+          size="sm"
+          :loading="loggingOut"
+          @click="logout"
         />
       </div>
     </div>

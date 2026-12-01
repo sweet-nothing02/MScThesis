@@ -3,23 +3,60 @@ definePageMeta({
   layout: 'plain'
 })
 
-const { user, loggedIn } = useUserSession()
+const { user, loggedIn, fetch: refreshSession, clear } = useUserSession()
+const { csrf, headerName } = useCsrf()
+const toast = useToast()
 
 // Enforce auth & consent
 onMounted(() => {
   if (!loggedIn.value || !user.value) {
     navigateTo('/login')
-  } else if (user.value.role === 'student' && !user.value.consentGiven) {
-    navigateTo('/consent')
+  } else if (user.value.role === 'student') {
+    if (!user.value.consentGiven) {
+      navigateTo('/consent')
+    } else if (user.value.examSubmittedAt) {
+      navigateTo('/completed')
+    }
   }
 })
 
 const isStarting = ref(false)
+const loggingOut = ref(false)
 
 async function startTest() {
   isStarting.value = true
-  // Navigate to the main chat workspace page
-  await navigateTo('/')
+  try {
+    if (user.value?.role === 'student') {
+      await $fetch('/api/exam/start', {
+        method: 'POST',
+        headers: { [headerName]: csrf }
+      })
+      await refreshSession()
+    }
+    await navigateTo('/exam')
+  } catch (err: any) {
+    toast.add({
+      title: 'Cannot Start Assessment',
+      description: err?.data?.statusMessage || err?.message || 'Failed to start assessment.',
+      color: 'error'
+    })
+  } finally {
+    isStarting.value = false
+  }
+}
+
+async function logout() {
+  loggingOut.value = true
+  try {
+    await $fetch('/api/auth/logout', {
+      method: 'POST',
+      headers: { [headerName]: csrf }
+    })
+    await clear()
+    await navigateTo('/login')
+  } finally {
+    loggingOut.value = false
+  }
 }
 </script>
 
@@ -32,53 +69,64 @@ async function startTest() {
         <UIcon name="i-lucide-chevron-right" class="size-3" />
         <span class="text-highlighted font-medium">Undergraduate C Programming Pilot</span>
       </div>
-      <div v-if="user?.neptunCode" class="flex items-center gap-1.5">
-        <span class="size-2 rounded-full bg-emerald-500 animate-pulse" />
-        <span class="font-mono font-medium text-highlighted">{{ user.neptunCode }}</span>
+      <div class="flex items-center gap-3">
+        <div v-if="user?.neptunCode" class="flex items-center gap-1.5">
+          <span class="size-2 rounded-full bg-emerald-500 animate-pulse" />
+          <span class="font-mono font-medium text-highlighted">{{ user.neptunCode }}</span>
+        </div>
+        <UButton
+          size="xs"
+          color="neutral"
+          variant="ghost"
+          icon="i-lucide-log-out"
+          label="Log out"
+          :loading="loggingOut"
+          @click="logout"
+        />
       </div>
     </div>
 
     <!-- HackerRank-style Test Header Card -->
-    <div class="p-6 rounded-2xl bg-neutral-900 text-white dark:bg-neutral-900/90 ring-1 ring-neutral-800 shadow-xl space-y-4">
+    <div class="p-6 rounded-2xl bg-white dark:bg-neutral-900/90 text-neutral-900 dark:text-white ring-1 ring-neutral-200 dark:ring-neutral-800 shadow-lg space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-semibold mb-2">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-xs font-semibold mb-2">
             <UIcon name="i-lucide-code-2" class="size-3.5" />
             C Programming Assessment
           </div>
-          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-neutral-900 dark:text-white">
             Preparation & Practice Task
           </h1>
-          <p class="text-sm text-neutral-400 mt-1">
+          <p class="text-sm text-neutral-600 dark:text-neutral-400 mt-1">
             Fill-in C programming problem with real-time Socratic AI tutoring.
           </p>
         </div>
 
         <!-- Quick Stats -->
-        <div class="flex items-center gap-4 bg-neutral-800/80 px-4 py-3 rounded-xl border border-neutral-700/60 self-start sm:self-auto">
+        <div class="flex items-center gap-4 bg-neutral-100 dark:bg-neutral-800/80 px-4 py-3 rounded-xl border border-neutral-200 dark:border-neutral-700/60 self-start sm:self-auto">
           <div class="text-center">
-            <div class="text-xs uppercase tracking-wider text-neutral-400">Duration</div>
-            <div class="text-lg font-bold font-mono text-emerald-400 flex items-center gap-1 justify-center">
+            <div class="text-xs uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Duration</div>
+            <div class="text-lg font-bold font-mono text-emerald-600 dark:text-emerald-400 flex items-center gap-1 justify-center">
               <UIcon name="i-lucide-clock" class="size-4" />
               60 min
             </div>
           </div>
-          <div class="w-px h-8 bg-neutral-700" />
+          <div class="w-px h-8 bg-neutral-300 dark:bg-neutral-700" />
           <div class="text-center">
-            <div class="text-xs uppercase tracking-wider text-neutral-400">Questions</div>
-            <div class="text-lg font-bold font-mono text-white">1 Task</div>
+            <div class="text-xs uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Questions</div>
+            <div class="text-lg font-bold font-mono text-neutral-900 dark:text-white">1 Task</div>
           </div>
-          <div class="w-px h-8 bg-neutral-700" />
+          <div class="w-px h-8 bg-neutral-300 dark:bg-neutral-700" />
           <div class="text-center">
-            <div class="text-xs uppercase tracking-wider text-neutral-400">AI Tutor</div>
-            <div class="text-lg font-bold text-sky-400">Active</div>
+            <div class="text-xs uppercase tracking-wider text-neutral-500 dark:text-neutral-400">AI Tutor</div>
+            <div class="text-lg font-bold text-sky-600 dark:text-sky-400">Active</div>
           </div>
         </div>
       </div>
     </div>
 
     <!-- Instructions & Rules -->
-    <UCard class="shadow-md ring-1 ring-neutral-200 dark:ring-neutral-800 space-y-6">
+    <UCard class="bg-white dark:bg-neutral-900 shadow-md ring-1 ring-neutral-200 dark:ring-neutral-800 space-y-6">
       <div class="space-y-4">
         <div class="flex items-center justify-between border-b border-neutral-100 dark:border-neutral-800 pb-3">
           <h2 class="text-lg font-bold text-highlighted flex items-center gap-2">
@@ -168,7 +216,7 @@ async function startTest() {
           class="w-full sm:w-auto px-10 font-bold tracking-wide shadow-lg cursor-pointer"
           @click="startTest"
         >
-          Start Test
+          {{ user?.examStartedAt ? 'Resume Test' : 'Start Test' }}
         </UButton>
       </div>
     </UCard>

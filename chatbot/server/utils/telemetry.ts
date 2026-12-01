@@ -1,6 +1,6 @@
 import { db, schema } from 'hub:db'
 
-export type CodeSnapshotTrigger = 'compile' | 'chat_message' | 'idle_10m'
+export type CodeSnapshotTrigger = 'compile' | 'chat_message' | 'idle_10m' | 'tab_close' | 'submit'
 
 /**
  * Persists a timestamped code snapshot for interleaved telemetry analysis.

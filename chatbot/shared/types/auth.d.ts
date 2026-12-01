@@ -14,6 +14,9 @@ declare module '#auth-utils' {
     consentGivenAt?: string | Date | null
     examGradeConsent?: boolean
     examGradeConsentAt?: string | Date | null
+    assessmentTaskId?: string
+    examStartedAt?: string | Date | null
+    examSubmittedAt?: string | Date | null
     createdAt?: Date
   }
 

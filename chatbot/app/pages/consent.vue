@@ -78,7 +78,7 @@ async function acceptConsent() {
     </div>
 
     <!-- Main Consent Content Card -->
-    <UCard class="shadow-lg ring-1 ring-neutral-200 dark:ring-neutral-800">
+    <UCard class="bg-white dark:bg-neutral-900 shadow-lg ring-1 ring-neutral-200 dark:ring-neutral-800">
       <div class="space-y-6 text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">
         <!-- Section 1: Research Team & Data Controller -->
         <div class="space-y-2">

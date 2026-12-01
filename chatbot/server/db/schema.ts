@@ -32,6 +32,9 @@ export const users = sqliteTable('users', {
   consentGivenAt: integer('consent_given_at', { mode: 'timestamp' }),
   examGradeConsent: integer('exam_grade_consent', { mode: 'boolean' }).notNull().default(false),
   examGradeConsentAt: integer('exam_grade_consent_at', { mode: 'timestamp' }),
+  assessmentTaskId: text('assessment_task_id').notNull().default('phonebook'),
+  examStartedAt: integer('exam_started_at', { mode: 'timestamp' }),
+  examSubmittedAt: integer('exam_submitted_at', { mode: 'timestamp' }),
   ...timestamps
 }, table => [
   uniqueIndex('users_provider_id_idx').on(table.provider, table.providerId)
@@ -128,7 +131,7 @@ export const codeSnapshots = sqliteTable('code_snapshots', {
   userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
   chatId: text('chat_id'),
   taskId: text('task_id').notNull().default('phonebook'),
-  trigger: text('trigger', { enum: ['compile', 'chat_message', 'idle_10m'] }).notNull(),
+  trigger: text('trigger', { enum: ['compile', 'chat_message', 'idle_10m', 'tab_close', 'submit'] }).notNull(),
   code: text('code').notNull(),
   codeLength: integer('code_length').notNull(),
   ...timestamps

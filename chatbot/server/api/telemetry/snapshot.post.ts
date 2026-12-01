@@ -5,7 +5,7 @@ const snapshotSchema = z.object({
   code: z.string(),
   chatId: z.string().optional(),
   taskId: z.string().default('phonebook'),
-  trigger: z.enum(['idle_10m']).default('idle_10m')
+  trigger: z.enum(['idle_10m', 'tab_close']).default('idle_10m')
 })
 
 export default defineEventHandler(async (event) => {

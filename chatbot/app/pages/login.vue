@@ -14,6 +14,10 @@ onMounted(() => {
     } else if (user.value.role === 'student') {
       if (!user.value.consentGiven) {
         navigateTo('/consent')
+      } else if (user.value.examSubmittedAt) {
+        navigateTo('/completed')
+      } else if (user.value.examStartedAt) {
+        navigateTo('/exam')
       } else {
         navigateTo('/instructions')
       }
@@ -31,6 +35,7 @@ const studentError = ref('')
 
 // Instructor form
 const instructorName = ref('Course Instructor')
+const instructorPassword = ref('')
 const instructorLoading = ref(false)
 const instructorError = ref('')
 
@@ -51,7 +56,12 @@ async function loginAsStudent() {
 
   studentLoading.value = true
   try {
-    const res = await $fetch<{ success: boolean, consentGiven: boolean }>('/api/auth/student-login', {
+    const res = await $fetch<{
+      success: boolean
+      consentGiven: boolean
+      examStartedAt: string | null
+      examSubmittedAt: string | null
+    }>('/api/auth/student-login', {
       method: 'POST',
       headers: { [headerName]: csrf },
       body: { neptunCode: trimmed }
@@ -61,6 +71,10 @@ async function loginAsStudent() {
 
     if (!res.consentGiven) {
       await navigateTo('/consent')
+    } else if (res.examSubmittedAt) {
+      await navigateTo('/completed')
+    } else if (res.examStartedAt) {
+      await navigateTo('/exam')
     } else {
       await navigateTo('/instructions')
     }
@@ -73,12 +87,19 @@ async function loginAsStudent() {
 
 async function loginAsInstructor() {
   instructorError.value = ''
+  if (!instructorPassword.value) {
+    instructorError.value = 'Please enter the instructor password.'
+    return
+  }
   instructorLoading.value = true
   try {
     await $fetch<{ success: boolean }>('/api/auth/instructor-login', {
       method: 'POST',
       headers: { [headerName]: csrf },
-      body: { name: instructorName.value.trim() || 'Course Instructor' }
+      body: {
+        name: instructorName.value.trim() || 'Course Instructor',
+        password: instructorPassword.value
+      }
     })
 
     await refreshSession()
@@ -108,13 +129,13 @@ async function loginAsInstructor() {
       </div>
 
       <!-- Mode Selector Tabs -->
-      <div class="p-1 rounded-xl bg-neutral-200/80 dark:bg-neutral-800/80 grid grid-cols-2 gap-1">
+      <div class="p-1 rounded-xl bg-neutral-200/90 dark:bg-neutral-800/80 grid grid-cols-2 gap-1">
         <button
           type="button"
           class="flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-sm font-medium transition-all"
           :class="activeTab === 'student'
-            ? 'bg-white dark:bg-neutral-900 text-highlighted shadow-sm'
-            : 'text-muted hover:text-highlighted'"
+            ? 'bg-white dark:bg-neutral-900 text-neutral-900 dark:text-white shadow-sm'
+            : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'"
           @click="activeTab = 'student'"
         >
           <UIcon name="i-lucide-user" class="size-4" />
@@ -124,8 +145,8 @@ async function loginAsInstructor() {
           type="button"
           class="flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-sm font-medium transition-all"
           :class="activeTab === 'instructor'
-            ? 'bg-white dark:bg-neutral-900 text-highlighted shadow-sm'
-            : 'text-muted hover:text-highlighted'"
+            ? 'bg-white dark:bg-neutral-900 text-neutral-900 dark:text-white shadow-sm'
+            : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'"
           @click="activeTab = 'instructor'"
         >
           <UIcon name="i-lucide-shield-check" class="size-4" />
@@ -134,7 +155,7 @@ async function loginAsInstructor() {
       </div>
 
       <!-- Main Card -->
-      <UCard class="shadow-xl ring-1 ring-neutral-200 dark:ring-neutral-800">
+      <UCard class="bg-white dark:bg-neutral-900 shadow-xl ring-1 ring-neutral-200 dark:ring-neutral-800">
         <!-- Student Login Panel -->
         <div v-if="activeTab === 'student'" class="space-y-5">
           <div>
@@ -215,6 +236,20 @@ async function loginAsInstructor() {
                 v-model="instructorName"
                 type="text"
                 placeholder="Course Instructor"
+                class="w-full px-4 py-2.5 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-highlighted text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition"
+                :disabled="instructorLoading"
+              >
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="instructor-password" class="block text-xs font-semibold uppercase tracking-wider text-muted">
+                Instructor Password
+              </label>
+              <input
+                id="instructor-password"
+                v-model="instructorPassword"
+                type="password"
+                placeholder="Enter instructor password"
                 class="w-full px-4 py-2.5 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-highlighted text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition"
                 :disabled="instructorLoading"
               >

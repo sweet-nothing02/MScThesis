@@ -22,3 +22,23 @@ html.dark .shiki span {
   font-weight: var(--shiki-dark-font-weight) !important;
   text-decoration: var(--shiki-dark-text-decoration) !important;
 }
+
+/* Slightly darker shaded coding surface for CodeMirror in light mode */
+html:not(.dark) .exam-editor-light .cm-editor {
+  background-color: #e9edf3;
+  color: #1e293b;
+}
+
+html:not(.dark) .exam-editor-light .cm-gutters {
+  background-color: #dfe5ee;
+  color: #64748b;
+  border-right: 1px solid #cbd5e1;
+}
+
+html:not(.dark) .exam-editor-light .cm-activeLine {
+  background-color: rgba(148, 163, 184, 0.16);
+}
+
+html:not(.dark) .exam-editor-light .cm-activeLineGutter {
+  background-color: #d3dbe7;
+}

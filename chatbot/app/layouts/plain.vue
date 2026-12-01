@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const { user, loggedIn, clear } = useUserSession()
+const { csrf, headerName } = useCsrf()
 const colorMode = useColorMode()
 
 function toggleColorMode() {
@@ -7,6 +8,14 @@ function toggleColorMode() {
 }
 
 async function logout() {
+  try {
+    await $fetch('/api/auth/logout', {
+      method: 'POST',
+      headers: { [headerName]: csrf }
+    })
+  } catch {
+    // ignore if already cleared
+  }
   await clear()
   await navigateTo('/login')
 }
