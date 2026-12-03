@@ -95,9 +95,9 @@ export default defineEventHandler(async (event) => {
     : ''
 
   // 4. Build Code-Aware Socratic System Instructions from external prompts + RAG
+  // Never pass raw Neptun code to the AI provider (use pseudonymized participantId)
   const socraticInstructions = buildSocraticSystemPrompt({
-    studentName: session.user.name || session.user.username,
-    neptunCode: session.user.neptunCode || undefined,
+    studentName: session.user.participantId || session.user.username || 'Participant',
     taskTitle,
     currentCode,
     ragPassages

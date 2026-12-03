@@ -1,6 +1,11 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
+export interface TaskTestCase {
+  id: number
+  name: string
+}
+
 export interface TaskDefinition {
   id: string
   title: string
@@ -12,6 +17,7 @@ export interface TaskDefinition {
   sampleInput: string
   sampleOutput: string
   starterCode: string
+  testCases?: TaskTestCase[]
 }
 
 const taskCache = new Map<string, TaskDefinition>()
@@ -19,7 +25,7 @@ const taskCache = new Map<string, TaskDefinition>()
 /**
  * Loads a task definition and its starter code from server/tasks/[taskId]
  */
-export function getTask(taskId = 'phonebook'): TaskDefinition | null {
+export function getTask(taskId = 'dynamic_array'): TaskDefinition | null {
   if (taskCache.has(taskId)) {
     return taskCache.get(taskId)!
   }
@@ -48,7 +54,7 @@ export function getTask(taskId = 'phonebook'): TaskDefinition | null {
 /**
  * Loads the test harness C template for a given task
  */
-export function getTaskTestHarness(taskId = 'phonebook'): string {
+export function getTaskTestHarness(taskId = 'dynamic_array'): string {
   const harnessPath = path.resolve(process.cwd(), 'server', 'tasks', taskId, 'test_harness.c')
   if (!fs.existsSync(harnessPath)) {
     throw new Error(`Test harness not found for task: ${taskId}`)

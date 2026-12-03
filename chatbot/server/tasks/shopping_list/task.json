@@ -1,0 +1,21 @@
+{
+  "id": "shopping_list",
+  "title": "Grocery Shopping List",
+  "difficulty": "Medium",
+  "timeLimit": "60 mins",
+  "functionSignature": "int add_item(ShoppingList* list, const char* name, int quantity);\nint total_quantity(const ShoppingList* list);\nint find_quantity(const ShoppingList* list, const char* name);",
+  "description": "In this assessment task, you will implement three functions for a fixed-capacity grocery shopping list in C.\n\nAn `Item` stores `char name[32]` and `int quantity`, and a `ShoppingList` stores `Item items[20]` (`MAX_ITEMS = 20`) and `int count`.\n\nImplement:\n1. `add_item(list, name, quantity)`: Validate that `list != NULL`, `name != NULL`, `strlen(name) < 32`, `quantity > 0`, and `list->count < MAX_ITEMS`. Copy `name` via `strcpy`, set `quantity`, increment `list->count`, and return `1` (or `0` otherwise).\n2. `total_quantity(list)`: Return the sum of `quantity` across all stored items, or `0` if `list == NULL` or `list->count == 0`.\n3. `find_quantity(list, name)`: Search for an item whose `name` matches exactly using `strcmp` and return its `quantity`, or `-1` if `list == NULL`, `name == NULL`, or not found.",
+  "constraints": [
+    "MAX_ITEMS is 20 and ITEM_NAME_LEN is 32 (max 31 characters + '\\0')",
+    "Reject NULL pointers, names with strlen(name) >= 32, quantity <= 0, or full list",
+    "total_quantity must only sum active items [0, count)",
+    "find_quantity must use strcmp == 0 and return -1 when not found"
+  ],
+  "sampleInput": "add_item(&list, \"Apples\", 4); add_item(&list, \"Milk\", 2);\ntotal_quantity(&list);\nfind_quantity(&list, \"Milk\");",
+  "sampleOutput": "add_item -> 1, count = 2\ntotal_quantity -> 6\nfind_quantity -> 2 (or -1 if missing)",
+  "testCases": [
+    { "id": 1, "name": "add_item: valid entries, bounds & NULL guards" },
+    { "id": 2, "name": "total_quantity: empty guard & active sum" },
+    { "id": 3, "name": "find_quantity: strcmp exact match & -1 not-found" }
+  ]
+}

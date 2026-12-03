@@ -70,9 +70,9 @@ async function logout() {
         <span class="text-highlighted font-medium">Undergraduate C Programming Pilot</span>
       </div>
       <div class="flex items-center gap-3">
-        <div v-if="user?.neptunCode" class="flex items-center gap-1.5">
+        <div v-if="user?.participantId" class="flex items-center gap-1.5">
           <span class="size-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span class="font-mono font-medium text-highlighted">{{ user.neptunCode }}</span>
+          <span class="font-mono font-medium text-highlighted">{{ user.participantId }}</span>
         </div>
         <UButton
           size="xs"

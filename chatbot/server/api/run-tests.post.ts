@@ -1,13 +1,13 @@
 import { z } from 'zod'
 import { db, schema } from 'hub:db'
-import { getTaskTestHarness } from '../utils/tasks'
+import { getTask, getTaskTestHarness } from '../utils/tasks'
 import { logCodeSnapshot } from '../utils/telemetry'
 import { assertActiveStudentExam } from '../utils/exam'
 
 const runSchema = z.object({
   code: z.string(),
   chatId: z.string().optional(),
-  taskId: z.string().default('phonebook')
+  taskId: z.string().default('dynamic_array')
 })
 
 export default defineEventHandler(async (event) => {
@@ -60,27 +60,26 @@ export default defineEventHandler(async (event) => {
     const isCompiled = response.status?.id === 3
     const compileSuccess = isCompiled && !compileOutput
 
-    // 3. Parse Test Assertions dynamically
-    const tests = [
-      {
-        id: 1,
-        name: 'Add within initial capacity',
-        passed: stdout.includes('TEST_1:PASS'),
-        detail: stdout.includes('TEST_1:PASS') ? 'Passed' : stdout.split('\n').find(l => l.startsWith('TEST_1:FAIL')) || 'Failed'
-      },
-      {
-        id: 2,
-        name: 'Fill to initial capacity',
-        passed: stdout.includes('TEST_2:PASS'),
-        detail: stdout.includes('TEST_2:PASS') ? 'Passed' : stdout.split('\n').find(l => l.startsWith('TEST_2:FAIL')) || 'Failed'
-      },
-      {
-        id: 3,
-        name: 'Dynamic reallocation & doubling',
-        passed: stdout.includes('TEST_3:PASS'),
-        detail: stdout.includes('TEST_3:PASS') ? 'Passed' : stdout.split('\n').find(l => l.startsWith('TEST_3:FAIL')) || 'Failed'
-      }
+    // 3. Parse Test Assertions dynamically from task.json testCases
+    const definedCases = getTask(taskId)?.testCases || [
+      { id: 1, name: 'Test Case 1' },
+      { id: 2, name: 'Test Case 2' },
+      { id: 3, name: 'Test Case 3' }
     ]
+
+    const tests = definedCases.map((tc) => {
+      const passToken = `TEST_${tc.id}:PASS`
+      const failPrefix = `TEST_${tc.id}:FAIL`
+      const passed = stdout.includes(passToken)
+      return {
+        id: tc.id,
+        name: tc.name,
+        passed,
+        detail: passed
+          ? 'Passed'
+          : stdout.split('\n').find(l => l.startsWith(failPrefix)) || 'Failed'
+      }
+    })
 
     const testsPassed = tests.filter(t => t.passed).length
 

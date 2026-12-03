@@ -221,18 +221,24 @@ const formattedTime = computed(() => {
 // ---------------------------------------------------------
 // 3. Dynamic Task & Code State
 // ---------------------------------------------------------
-const currentTaskId = ref(user.value?.assessmentTaskId || 'phonebook')
+const route = useRoute()
+const requestedDemoTask = typeof route.query.task === 'string' && user.value?.role === 'instructor'
+  ? route.query.task
+  : null
+
+const rawTaskId = requestedDemoTask || user.value?.assessmentTaskId || 'dynamic_array'
+const currentTaskId = ref(rawTaskId === 'phonebook' ? 'dynamic_array' : rawTaskId)
 const { data: taskData } = await useFetch(`/api/tasks?id=${currentTaskId.value}`)
 
 const task = computed(() => taskData.value || {
-  title: 'Dynamic Phonebook Directory',
+  title: 'Dynamic Array (Demo Task)',
   difficulty: 'Medium',
   timeLimit: '60 mins',
-  functionSignature: 'Contact* add_contact(Contact* book, int* count, int* capacity, const char* name, const char* phone)',
-  description: 'Implement a dynamically growing contact directory in C using realloc().',
-  constraints: ['Check for allocation failure', 'Double capacity when full'],
-  sampleInput: 'Alice, 12345',
-  sampleOutput: 'count = 1, capacity = 2'
+  functionSignature: 'int* push_back(int* arr, int* size, int* capacity, int value);',
+  description: 'Demo Task: Implement a dynamically resizing integer array in C.',
+  constraints: ['Initial capacity >= 1', 'Check realloc() for NULL before overwriting arr'],
+  sampleInput: 'push_back(arr, &size, &capacity, 30)',
+  sampleOutput: 'capacity = 4, size = 3'
 })
 
 const code = ref(taskData.value?.starterCode || '')
@@ -295,7 +301,7 @@ async function runTests() {
 // 5. Socratic AI Chat with MessageContent & Streaming Animations
 // ---------------------------------------------------------
 const activeLeftTab = ref<'problem' | 'tutor'>('problem')
-const chatId = ref(`exam-${user.value?.username || 'session'}`)
+const chatId = ref(`exam-${user.value?.participantId || user.value?.id || 'session'}`)
 
 const { messages, status, sendMessage } = useChat({
   id: chatId.value,
@@ -359,8 +365,8 @@ function handleSendMessage() {
 
       <!-- Right Student Badge & Submit -->
       <div class="flex items-center gap-2.5 shrink-0">
-        <span v-if="user?.neptunCode" class="text-xs font-mono bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded">
-          {{ user.neptunCode }}
+        <span v-if="user?.participantId" class="text-xs font-mono bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded">
+          {{ user.participantId }}
         </span>
         <UButton size="xs" color="neutral" variant="outline" label="Instructions" to="/instructions" />
         <UButton

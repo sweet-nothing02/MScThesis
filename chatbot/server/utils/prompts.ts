@@ -28,7 +28,6 @@ export function getPrompt(name: string): string {
  */
 export function buildSocraticSystemPrompt(params: {
   studentName?: string
-  neptunCode?: string
   taskTitle?: string
   currentCode?: string
   ragPassages?: string
@@ -42,8 +41,7 @@ export function buildSocraticSystemPrompt(params: {
     : '\n(No code currently in editor)\n'
 
   const filledTutor = baseTutor
-    .replace('{{studentName}}', params.studentName || 'Student')
-    .replace('{{neptunCode}}', params.neptunCode || 'N/A')
+    .replace('{{studentName}}', params.studentName || 'Participant')
     .replace('{{taskTitle}}', params.taskTitle || 'C Programming Assessment Task')
     .replace('{{codeContext}}', codeContext)
 

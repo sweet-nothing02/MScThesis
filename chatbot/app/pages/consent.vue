@@ -69,10 +69,10 @@ async function acceptConsent() {
       <p class="text-xs text-muted">
         Eötvös Loránd University (ELTE), Faculty of Informatics — Department of Media and Educational Technology
       </p>
-      <div v-if="user?.neptunCode" class="pt-1">
-        <span class="text-xs text-muted">Participant ID (Neptun):</span>
+      <div v-if="user?.participantId" class="pt-1">
+        <span class="text-xs text-muted">Pseudonymized Participant ID:</span>
         <span class="ms-2 px-2 py-0.5 rounded font-mono text-xs font-semibold bg-neutral-200 dark:bg-neutral-800 text-highlighted">
-          {{ user.neptunCode }}
+          {{ user.participantId }}
         </span>
       </div>
     </div>

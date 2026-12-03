@@ -9,7 +9,7 @@ declare module '#auth-utils' {
     provider: 'github' | 'neptun' | 'instructor'
     providerId: string
     role: 'student' | 'instructor'
-    neptunCode?: string | null
+    participantId?: string | null
     consentGiven?: boolean
     consentGivenAt?: string | Date | null
     examGradeConsent?: boolean

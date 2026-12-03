@@ -1,0 +1,21 @@
+{
+  "id": "dynamic_array",
+  "title": "Dynamic Array (Demo Task)",
+  "difficulty": "Medium",
+  "timeLimit": "60 mins",
+  "functionSignature": "int* push_back(int* arr, int* size, int* capacity, int value);",
+  "description": "Demo Task: Implement a dynamically resizing integer array in C.\n\nYour function `push_back` appends `value` to a heap-allocated array `arr` with current element count `*size` and allocated capacity `*capacity`. If `*size == *capacity`, double `*capacity` using `realloc()`, check for allocation failure (`NULL`), update `*capacity`, append `value`, and increment `*size`.\n\nReturn the updated array pointer (or `NULL` if `realloc` fails, without leaking or corrupting the original pointer before checking).",
+  "constraints": [
+    "Initial capacity >= 1",
+    "Must use a temporary pointer to check realloc() for NULL before overwriting arr",
+    "Double *capacity when *size == *capacity",
+    "Preserve all existing elements and increment *size by 1"
+  ],
+  "sampleInput": "Initial: capacity = 2, size = 2, arr = [10, 20]\nCall: push_back(arr, &size, &capacity, 30)",
+  "sampleOutput": "capacity = 4, size = 3, arr = [10, 20, 30]",
+  "testCases": [
+    { "id": 1, "name": "Append within initial capacity" },
+    { "id": 2, "name": "Fill to initial capacity limit" },
+    { "id": 3, "name": "Dynamic reallocation & capacity doubling" }
+  ]
+}

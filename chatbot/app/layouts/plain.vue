@@ -40,7 +40,7 @@ async function logout() {
               />
               <UBadge
                 v-else-if="user?.role === 'student'"
-                :label="`Student: ${user?.neptunCode || user?.username}`"
+                :label="`ID: ${user?.participantId || user?.username}`"
                 color="primary"
                 variant="subtle"
                 size="xs"

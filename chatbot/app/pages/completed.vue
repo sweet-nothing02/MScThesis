@@ -44,8 +44,8 @@ async function logout() {
 
       <div class="p-4 rounded-xl bg-neutral-100/70 dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-800 text-xs space-y-2 text-left">
         <div class="flex items-center justify-between">
-          <span class="text-muted">Neptun Code</span>
-          <span class="font-mono font-bold text-highlighted">{{ user?.neptunCode || 'N/A' }}</span>
+          <span class="text-muted">Participant ID</span>
+          <span class="font-mono font-bold text-highlighted">{{ user?.participantId || 'N/A' }}</span>
         </div>
         <div v-if="formattedSubmittedAt" class="flex items-center justify-between">
           <span class="text-muted">Submitted At</span>

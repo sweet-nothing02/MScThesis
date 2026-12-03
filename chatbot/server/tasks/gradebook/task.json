@@ -1,0 +1,21 @@
+{
+  "id": "gradebook",
+  "title": "Classroom Gradebook",
+  "difficulty": "Medium",
+  "timeLimit": "60 mins",
+  "functionSignature": "int add_score(Gradebook* gb, const char* name, int score);\ndouble get_average(const Gradebook* gb);\nint count_passing(const Gradebook* gb, int passing_score);",
+  "description": "In this assessment task, you will implement three functions for a fixed-capacity classroom gradebook in C.\n\nA `StudentRecord` stores `char name[32]` and `int score`, and a `Gradebook` stores `StudentRecord records[20]` (`MAX_STUDENTS = 20`) and `int count`.\n\nImplement:\n1. `add_score(gb, name, score)`: Validate that `gb != NULL`, `name != NULL`, `strlen(name) < 32`, `score` is in `0..100`, and `gb->count < MAX_STUDENTS`. Copy `name` using `strcpy`, store `score`, increment `gb->count`, and return `1` (or `0` on invalid input/full gradebook).\n2. `get_average(gb)`: Return the arithmetic mean of all stored scores as a `double` (preserving fractional values), or `0.0` if `gb == NULL` or `gb->count == 0`.\n3. `count_passing(gb, passing_score)`: Return the number of stored students with `score >= passing_score`, or `0` if `gb == NULL` or `gb->count == 0`.",
+  "constraints": [
+    "MAX_STUDENTS is 20 and NAME_LEN is 32 (max 31 characters + '\\0')",
+    "Reject NULL pointers, names with strlen(name) >= 32, scores outside [0, 100], or full gradebook",
+    "get_average must avoid integer division truncation and guard against count == 0",
+    "count_passing must use inclusive >= comparison and only iterate up to gb->count"
+  ],
+  "sampleInput": "add_score(&gb, \"Alice\", 85); add_score(&gb, \"Bob\", 90);\nget_average(&gb);\ncount_passing(&gb, 85);",
+  "sampleOutput": "add_score -> 1, count = 2\nget_average -> 87.5\ncount_passing -> 2",
+  "testCases": [
+    { "id": 1, "name": "add_score: valid entries, bounds & NULL guards" },
+    { "id": 2, "name": "get_average: empty guard & fractional precision" },
+    { "id": 3, "name": "count_passing: inclusive threshold & active count" }
+  ]
+}
